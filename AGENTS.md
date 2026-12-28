@@ -1,3 +1,14 @@
+# Niché: project rules (read first)
+
+- Build only what `docs/build-brief.md` (V1, section 8 order) and `docs/design-update.md` describe. The design update wins on visuals. If the brief is silent or a decision blocks work, ask the founder rather than guess, and record defaults in `docs/DECISIONS.md`.
+- Every rule in the brief's section 6 is enforced on the server (row level security and checked SECURITY DEFINER functions with `set search_path = ''`) and proven by a pgTAP test in `supabase/tests/database`. The app never writes tables directly.
+- Names, limits, point values, level thresholds and timings live only in `niche.config.ts`. Run `npm run config:sync` after changing a server value.
+- Never commit secrets. Use environment variables, GitHub/Supabase/Expo settings, and `.env.example` for names.
+- Sample names and places in the design are placeholders. Test and review accounts are separate cohorts (`account_kind`) and never get membership numbers.
+- Before declaring work done: `npm run test:db`, `npm run test:integration`, `npm run typecheck`, `npm run lint`.
+
+---
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data

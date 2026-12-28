@@ -1,0 +1,53 @@
+# Manual: creates your founder account (once) or (re)creates the App Review account.
+# Run it from GitHub: Actions → Accounts → Run workflow.
+#
+# Repository secrets needed: SUPABASE_PROJECT_REF, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY,
+# and for the review account REVIEW_EMAIL and REVIEW_PASSWORD (12+ characters).
+name: Accounts
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [create-founder, create-review-account]
+      email:
+        description: Founder only - your email address
+        required: false
+      first_name:
+        description: Founder only - first name
+        required: false
+      last_name:
+        description: Founder only - last name
+        required: false
+      date_of_birth:
+        description: Founder only - date of birth as YYYY-MM-DD
+        required: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: https://${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - if: inputs.action == 'create-founder'
+        env:
+          EMAIL: ${{ inputs.email }}
+          FIRST: ${{ inputs.first_name }}
+          LAST: ${{ inputs.last_name }}
+          DOB: ${{ inputs.date_of_birth }}
+        run: npm run create:founder -- --email "$EMAIL" --first "$FIRST" --last "$LAST" --dob "$DOB"
+      - if: inputs.action == 'create-review-account'
+        env:
+          REVIEW_EMAIL: ${{ secrets.REVIEW_EMAIL }}
+          REVIEW_PASSWORD: ${{ secrets.REVIEW_PASSWORD }}
+        run: npm run create:review

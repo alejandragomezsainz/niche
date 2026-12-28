@@ -41,3 +41,13 @@ example
 # generated native folders
 /ios
 /android
+.env
+.env.*
+!.env.example
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# Local test-account passwords written by scripts/seed-local.mts
+.local-accounts.json

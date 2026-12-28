@@ -1,56 +1,39 @@
-# Welcome to your Expo app 👋
+# Niché
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Private members' app for alumni of 44 boarding schools and 56 universities. iPhone first, Android later.
 
-## Get started
+- **Founder:** start with [`docs/FOUNDER-GUIDE.md`](docs/FOUNDER-GUIDE.md).
+- Product brief: [`docs/build-brief.md`](docs/build-brief.md). Final visual design: [`docs/design-update.md`](docs/design-update.md). Plan and decisions: [`docs/V1-plan.md`](docs/V1-plan.md), [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
-1. Install dependencies
+## Stack
+Expo (React Native, Expo Router, TypeScript) · Supabase (Postgres with row level security, Auth email codes, Storage, Edge Functions, pg_cron, Vault) · Expo Push · EAS Build.
 
-   ```bash
-   npm install
-   ```
+Every privacy rule is enforced in the database (`supabase/migrations`). The app only reads through row level security and writes through checked functions. The rules are proven by pgTAP tests in `supabase/tests/database`.
 
-2. Start the app
+## One config file
+Names, limits, points, level thresholds, timings: [`niche.config.ts`](niche.config.ts). After changing a server value run `npm run config:sync` (it regenerates `supabase/seed.sql`).
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+## Run it locally
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env.local        # then fill in the two values printed by the next command
+npx supabase start                # local database, auth, storage (Docker, or --runtime native)
+npm run seed:local                # a founder and five test members with sample content
+npm run web                       # or: npm run ios (needs a development build)
 ```
+Test-account passwords are written to `.local-accounts.json` (ignored by git). Sign-in emails go to the local Mailpit inbox shown by `npx supabase status`.
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Tests
+```bash
+npm run test:db            # privacy and rules tests (pgTAP), rolled back after each file
+npm run test:integration   # storage and account deletion against the local stack
+npm run typecheck && npm run lint
+```
+GitHub runs all four on every push (`.github/workflows/test.yml`).
 
-### Other setup steps
+## Deploying
+- Backend: GitHub → Actions → **Deploy backend**. It runs migrations, config values, functions and Vault secrets.
+- Accounts: GitHub → Actions → **Accounts**. It creates the founder or (re)creates the App Review account.
+- iPhone: `npx eas-cli@latest build --platform ios --profile production --auto-submit`.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Secrets live only in GitHub, Supabase and Expo settings. See `.env.example` for the variable names. Never commit keys.
