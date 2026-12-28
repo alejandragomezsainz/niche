@@ -35,7 +35,7 @@ In the project's **Environment variables**, add these for *preview* and *product
 - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: Supabase → Project settings → API keys → publishable key
 
 ### 5. GitHub: where the code lives
-When I offer the repository, accept it. Then open **Settings → Secrets and variables → Actions → New repository secret** and add:
+The code is at github.com/alejandragomezsainz/niche. Open **Settings → Secrets and variables → Actions → New repository secret** and add each of these. Secrets stay private even though the repository is public, and GitHub hides their values in run logs:
 
 | Secret | Where to find it |
 |---|---|
@@ -49,13 +49,17 @@ When I offer the repository, accept it. Then open **Settings → Secrets and var
 | `RESEND_API_KEY` | resend.com → API keys (sends the "you're in" email when someone is approved). The sender is `EMAIL_FROM` in `niche.config.ts`: tell me the address on your domain once Resend has verified it. |
 | `REVIEW_EMAIL` | an address on your domain for Apple's reviewers, e.g. `review@yourdomain` |
 | `REVIEW_PASSWORD` | make one up (12+ characters) |
+| `FOUNDER_EMAIL` | the email you'll sign in with |
+| `FOUNDER_FIRST_NAME` | your first name |
+| `FOUNDER_LAST_NAME` | your last name |
+| `FOUNDER_DATE_OF_BIRTH` | written as YYYY-MM-DD, e.g. 1995-04-30 |
 
 These are stored encrypted by GitHub. The code only ever refers to them by name.
 
 ### 6. Press three buttons on GitHub (Actions tab)
 1. **Deploy backend → Run workflow.** This sets up the database, the privacy rules, the timed jobs (After Midnight deletion, Thursday plan, midnight reminder) and the server functions.
-2. **Accounts → create-founder.** Enter your email, name and date of birth. You become member No. 0001.
-3. **Accounts → create-review-account.** This creates the account Apple will use.
+2. **Accounts → Run workflow → create-founder.** It uses the four `FOUNDER_` secrets. You become member No. 0001.
+3. **Accounts → Run workflow → create-review-account.** This creates the account Apple will use.
 
 ### 7. Two things I need from you
 - **The bundle ID**, e.g. `com.yourcompany.niche`. It must not mention a school. I set it in `niche.config.ts`.

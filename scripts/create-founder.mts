@@ -17,4 +17,5 @@ const a = admin();
 let user = await findUserByEmail(a, email);
 if (!user) user = (await ok(a.auth.admin.createUser({ email, email_confirm: true }), 'Create login')).user;
 const n = await ok(a.rpc('bootstrap_founder', { p_user_id: user!.id, p_first_name: first, p_last_name: last, p_date_of_birth: dob }), 'Create founder');
-console.log(`Founder account ready: ${first} ${last}, member No. ${String(n).padStart(4, '0')}. Sign in with ${email}.`);
+// Prints no personal details: on GitHub, this line appears in the run log.
+console.log(`Founder account ready: member No. ${String(n).padStart(4, '0')}. Sign in with the email you set.`);

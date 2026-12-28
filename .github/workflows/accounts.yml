@@ -1,8 +1,11 @@
 # Manual: creates your founder account (once) or (re)creates the App Review account.
 # Run it from GitHub: Actions → Accounts → Run workflow.
 #
-# Repository secrets needed: SUPABASE_PROJECT_REF, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY,
-# and for the review account REVIEW_EMAIL and REVIEW_PASSWORD (12+ characters).
+# Repository secrets needed: SUPABASE_PROJECT_REF, SUPABASE_SECRET_KEY, SUPABASE_PUBLISHABLE_KEY;
+# for the founder FOUNDER_EMAIL, FOUNDER_FIRST_NAME, FOUNDER_LAST_NAME and FOUNDER_DATE_OF_BIRTH (YYYY-MM-DD);
+# for the review account REVIEW_EMAIL and REVIEW_PASSWORD (12+ characters).
+# Personal details come from secrets, never from the run form: the repository is public, and so are
+# its run logs, but GitHub hides secret values in them.
 name: Accounts
 on:
   workflow_dispatch:
@@ -11,18 +14,6 @@ on:
         description: What to do
         type: choice
         options: [create-founder, create-review-account]
-      email:
-        description: Founder only - your email address
-        required: false
-      first_name:
-        description: Founder only - first name
-        required: false
-      last_name:
-        description: Founder only - last name
-        required: false
-      date_of_birth:
-        description: Founder only - date of birth as YYYY-MM-DD
-        required: false
 
 jobs:
   run:
@@ -41,10 +32,10 @@ jobs:
       - run: npm ci
       - if: inputs.action == 'create-founder'
         env:
-          EMAIL: ${{ inputs.email }}
-          FIRST: ${{ inputs.first_name }}
-          LAST: ${{ inputs.last_name }}
-          DOB: ${{ inputs.date_of_birth }}
+          EMAIL: ${{ secrets.FOUNDER_EMAIL }}
+          FIRST: ${{ secrets.FOUNDER_FIRST_NAME }}
+          LAST: ${{ secrets.FOUNDER_LAST_NAME }}
+          DOB: ${{ secrets.FOUNDER_DATE_OF_BIRTH }}
         run: npm run create:founder -- --email "$EMAIL" --first "$FIRST" --last "$LAST" --dob "$DOB"
       - if: inputs.action == 'create-review-account'
         env:
